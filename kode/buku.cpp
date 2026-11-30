@@ -1,0 +1,195 @@
+// buku.cpp - Modul Buku (Mahasiswa A): F1 kelola buku
+#include <iostream>
+#include <iomanip>
+#include <limits>
+#include "sipus.h"
+using namespace std;
+
+const string NAMA_KATEGORI[JML_KATEGORI] =
+    {"Pemrograman", "Basis Data", "Jaringan", "Matematika", "Umum"};
+
+// ---------- Memori dinamis ----------
+void inisialisasi(DaftarBuku& d, int kapasitasAwal) {
+    if (kapasitasAwal < 1) kapasitasAwal = 1;
+    d.data = new Buku[kapasitasAwal];
+    d.n = 0;
+    d.kapasitas = kapasitasAwal;
+}
+
+void bebaskan(DaftarBuku& d) {
+    delete[] d.data;
+    d.data = nullptr;
+    d.n = 0;
+    d.kapasitas = 0;
+}
+
+// Menggandakan kapasitas: alokasi baru, salin, bebaskan yang lama.
+static void perbesar(DaftarBuku& d) {
+    int kapBaru = d.kapasitas * 2;
+    Buku* baru = new Buku[kapBaru];
+    for (int i = 0; i < d.n; i++) baru[i] = d.data[i];
+    delete[] d.data;
+    d.data = baru;
+    d.kapasitas = kapBaru;
+}
+
+// ---------- Validasi ----------
+// Format awalan + "-" + 3 digit, contoh "BK-001"
+bool formatKodeValid(const string& kode, const string& awalan) {
+    if (kode.size() != awalan.size() + 4) return false;
+    if (kode.compare(0, awalan.size(), awalan) != 0) return false;
+    if (kode[awalan.size()] != '-') return false;
+    for (size_t i = awalan.size() + 1; i < kode.size(); i++)
+        if (kode[i] < '0' || kode[i] > '9') return false;
+    return true;
+}
+
+static bool bukuValid(const Buku& b) {
+    return formatKodeValid(b.kode, "BK") && !b.judul.empty() &&
+           !b.penulis.empty() && b.kategori >= 0 &&
+           b.kategori < JML_KATEGORI && b.tahun > 0 && b.stok >= 0;
+}
+
+// ---------- F1: tambah, cari, ubah, hapus ----------
+Buku* cariKode(DaftarBuku& d, const string& kode) {
+    for (int i = 0; i < d.n; i++)
+        if (d.data[i].kode == kode) return &d.data[i];
+    return nullptr;
+}
+
+// Disisipkan terurut menurut kode agar binary search selalu valid.
+bool tambahBuku(DaftarBuku& d, const Buku& b) {
+    if (!bukuValid(b)) return false;
+    if (cariKode(d, b.kode) != nullptr) return false;   // kode ganda
+    if (d.n == d.kapasitas) perbesar(d);
+    int i = d.n;
+    while (i > 0 && d.data[i - 1].kode > b.kode) {
+        d.data[i] = d.data[i - 1];
+        i--;
+    }
+    d.data[i] = b;
+    d.n++;
+    return true;
+}
+
+bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& baru) {
+    Buku* p = cariKode(d, kode);
+    if (p == nullptr) return false;
+    if (baru.kode != kode || !bukuValid(baru)) return false;  // kode tetap
+    int dipinjam = p->totalDipinjam;      // statistik tidak diubah manual
+    *p = baru;
+    p->totalDipinjam = dipinjam;
+    return true;
+}
+
+bool hapusBuku(DaftarBuku& d, const string& kode) {
+    for (int i = 0; i < d.n; i++) {
+        if (d.data[i].kode == kode) {
+            for (int j = i; j < d.n - 1; j++) d.data[j] = d.data[j + 1];
+            d.n--;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool hapusBuku(DaftarBuku& d, const string& kode,
+               const DaftarTransaksi& t) {
+    for (int i = 0; i < t.n; i++)
+        if (t.data[i].kodeBuku == kode && !t.data[i].selesai)
+            return false;                 // masih dipinjam
+    return hapusBuku(d, kode);
+}
+
+// ---------- Tampilan ----------
+void tampilBuku(const DaftarBuku& d) {
+    cout << left << setw(8) << "Kode" << setw(26) << "Judul"
+         << setw(16) << "Penulis" << setw(13) << "Kategori"
+         << setw(6) << "Thn" << setw(6) << "Stok" << "Dipinjam\n";
+    cout << string(82, '-') << "\n";
+    if (d.n == 0) cout << "(belum ada data buku)\n";
+    for (int i = 0; i < d.n; i++) {
+        const Buku& b = d.data[i];
+        cout << left << setw(8) << b.kode << setw(26) << b.judul.substr(0, 24)
+             << setw(16) << b.penulis.substr(0, 14)
+             << setw(13) << NAMA_KATEGORI[b.kategori]
+             << setw(6) << b.tahun << setw(6) << b.stok
+             << b.totalDipinjam << "\n";
+    }
+}
+
+// ---------- Input aman ----------
+static int bacaInt(const string& label, int mn, int mx) {
+    int x;
+    while (true) {
+        cout << label;
+        if (cin >> x && x >= mn && x <= mx) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return x;
+        }
+        if (cin.eof()) return mn;         // hindari loop tak berhingga
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "  Masukan tidak valid (" << mn << ".." << mx << ").\n";
+    }
+}
+
+static string bacaTeks(const string& label) {
+    string s;
+    while (true) {
+        cout << label;
+        getline(cin, s);
+        if (!s.empty() || cin.eof()) return s;
+        cout << "  Tidak boleh kosong.\n";
+    }
+}
+
+static string bacaKode() {
+    string k;
+    while (true) {
+        k = bacaTeks("Kode (BK-xxx): ");
+        if (formatKodeValid(k, "BK") || cin.eof()) return k;
+        cout << "  Format harus BK-xxx, contoh BK-001.\n";
+    }
+}
+
+static Buku bacaBukuBaru(const string& kode) {
+    Buku b;
+    b.kode = kode;
+    b.judul = bacaTeks("Judul: ");
+    b.penulis = bacaTeks("Penulis: ");
+    cout << "Kategori: ";
+    for (int i = 0; i < JML_KATEGORI; i++)
+        cout << i << "=" << NAMA_KATEGORI[i] << (i + 1 < JML_KATEGORI ? ", " : "\n");
+    b.kategori = bacaInt("Pilih kategori: ", 0, JML_KATEGORI - 1);
+    b.tahun = bacaInt("Tahun terbit: ", 1, 2100);
+    b.stok = bacaInt("Stok: ", 0, 1000);
+    b.totalDipinjam = 0;
+    return b;
+}
+
+void menuBuku(DaftarBuku& d, const DaftarTransaksi& t) {
+    int p;
+    do {
+        cout << "\n--- Kelola Buku ---\n1. Tambah\n2. Ubah\n3. Hapus\n"
+             << "4. Tampilkan\n0. Kembali\n";
+        p = bacaInt("Pilihan: ", 0, 4);
+        if (p == 1) {
+            Buku b = bacaBukuBaru(bacaKode());
+            cout << (tambahBuku(d, b) ? ">> Buku ditambahkan.\n"
+                                      : ">> Gagal: kode sudah dipakai.\n");
+        } else if (p == 2) {
+            string k = bacaKode();
+            if (cariKode(d, k) == nullptr) cout << ">> Buku tidak ditemukan.\n";
+            else cout << (ubahBuku(d, k, bacaBukuBaru(k))
+                              ? ">> Data diubah.\n" : ">> Gagal mengubah.\n");
+        } else if (p == 3) {
+            string k = bacaKode();
+            if (cariKode(d, k) == nullptr) cout << ">> Buku tidak ditemukan.\n";
+            else cout << (hapusBuku(d, k, t) ? ">> Buku dihapus.\n"
+                              : ">> Ditolak: buku masih dipinjam.\n");
+        } else if (p == 4) {
+            tampilBuku(d);
+        }
+    } while (p != 0 && !cin.eof());
+}
