@@ -63,10 +63,14 @@ bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& baru);
 Buku* cariKode(DaftarBuku& d, const string& kode);
 void tampilBuku(const DaftarBuku& d);
 bool formatKodeValid(const string& kode, const string& awalan);
-void cariJudul(const DaftarBuku& d, const string& kata);
+int  cariJudul(const DaftarBuku& d, const string& kata);
 void urutkanKode(DaftarBuku& d);
+void urutkanJudul(DaftarBuku& d);
+void urutkanDipinjam(DaftarBuku& d);
 int  binarySearchKode(const Buku arr[], int kiri,
                       int kanan, const string& kode);
+void menuCari(DaftarBuku& d);
+void menuUrut(DaftarBuku& d);
 void menuBuku(DaftarBuku& d, const DaftarTransaksi& t);
 
 // Modul Anggota (Mahasiswa B)
