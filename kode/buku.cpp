@@ -193,3 +193,113 @@ void menuBuku(DaftarBuku& d, const DaftarTransaksi& t) {
         }
     } while (p != 0 && !cin.eof());
 }
+
+// fungsi bantu
+static string kecil(const string& s) {          // ubah ke huruf kecil
+    string h = s;
+    for (size_t i = 0; i < h.size(); i++)
+        if (h[i] >= 'A' && h[i] <= 'Z') h[i] = char(h[i] - 'A' + 'a');
+    return h;
+}
+
+static void tukar(Buku& a, Buku& b) {           // menukar record utuh
+    Buku tmp = a;
+    a = b;
+    b = tmp;
+}
+
+// pencarian
+// Mengembalikan jumlah buku yang cocok (tidak peka huruf besar/kecil).
+int cariJudul(const DaftarBuku& d, const string& kata) {
+    string cari = kecil(kata);
+    int ditemukan = 0;
+    for (int i = 0; i < d.n; i++) {
+        if (kecil(d.data[i].judul).find(cari) != string::npos) {
+            const Buku& b = d.data[i];
+            cout << b.kode << " | " << b.judul << " | " << b.penulis
+                 << " | stok " << b.stok << "\n";
+            ditemukan++;
+        }
+    }
+    return ditemukan;
+}
+
+// Binary search rekursif. Syarat: arr terurut menaik menurut kode.
+// Mengembalikan indeks, atau -1 jika tidak ditemukan.
+int binarySearchKode(const Buku arr[], int kiri, int kanan,
+                     const string& kode) {
+    if (kiri > kanan) return -1;                 // basis: ruang kosong
+    int tengah = kiri + (kanan - kiri) / 2;
+    if (arr[tengah].kode == kode) return tengah; // basis: ketemu
+    if (kode < arr[tengah].kode)
+        return binarySearchKode(arr, kiri, tengah - 1, kode);
+    return binarySearchKode(arr, tengah + 1, kanan, kode);
+}
+
+// pengurutan manual (tanpa std::sort)
+// Insertion sort menurut kode (menaik).
+void urutkanKode(DaftarBuku& d) {
+    for (int i = 1; i < d.n; i++) {
+        Buku kunci = d.data[i];
+        int j = i - 1;
+        while (j >= 0 && d.data[j].kode > kunci.kode) {
+            d.data[j + 1] = d.data[j];
+            j--;
+        }
+        d.data[j + 1] = kunci;
+    }
+}
+
+// Selection sort menurut judul (menaik, tidak peka huruf besar/kecil).
+void urutkanJudul(DaftarBuku& d) {
+    for (int i = 0; i < d.n - 1; i++) {
+        int min = i;
+        for (int j = i + 1; j < d.n; j++)
+            if (kecil(d.data[j].judul) < kecil(d.data[min].judul)) min = j;
+        if (min != i) tukar(d.data[i], d.data[min]);
+    }
+}
+
+// Selection sort menurut totalDipinjam (menurun: terpopuler di atas).
+void urutkanDipinjam(DaftarBuku& d) {
+    for (int i = 0; i < d.n - 1; i++) {
+        int maks = i;
+        for (int j = i + 1; j < d.n; j++)
+            if (d.data[j].totalDipinjam > d.data[maks].totalDipinjam) maks = j;
+        if (maks != i) tukar(d.data[i], d.data[maks]);
+    }
+}
+
+// menu
+void menuCari(DaftarBuku& d) {
+    int p;
+    do {
+        cout << "\n--- Cari Buku ---\n1. Berdasarkan potongan judul\n"
+             << "2. Berdasarkan kode\n0. Kembali\n";
+        p = bacaInt("Pilihan: ", 0, 2);
+        if (p == 1) {
+            string kata = bacaTeks("Kata kunci judul: ");
+            if (cariJudul(d, kata) == 0)
+                cout << ">> Tidak ada judul yang cocok.\n";
+        } else if (p == 2) {
+            string kode = bacaTeks("Kode (BK-xxx): ");
+            urutkanKode(d);              // binary search butuh data terurut
+            int pos = binarySearchKode(d.data, 0, d.n - 1, kode);
+            if (pos < 0) cout << ">> Kode tidak ditemukan.\n";
+            else cout << ">> " << d.data[pos].kode << " | "
+                      << d.data[pos].judul << " | stok " << d.data[pos].stok << "\n";
+        }
+    } while (p != 0 && !cin.eof());
+}
+
+void menuUrut(DaftarBuku& d) {
+    cout << "\n--- Urutkan Buku ---\n1. Kode\n2. Judul\n"
+         << "3. Jumlah dipinjam (terbanyak)\n0. Batal\n";
+    int p = bacaInt("Pilihan: ", 0, 3);
+    if (p == 0) return;
+    if (p == 1) urutkanKode(d);
+    else if (p == 2) urutkanJudul(d);
+    else urutkanDipinjam(d);
+    tampilBuku(d);
+    urutkanKode(d);   // kembalikan urutan kode agar tambahBuku & binary search tetap valid
+}
