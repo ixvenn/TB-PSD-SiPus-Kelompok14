@@ -8,7 +8,7 @@ using namespace std;
 const string NAMA_KATEGORI[JML_KATEGORI] =
     {"Pemrograman", "Basis Data", "Jaringan", "Matematika", "Umum"};
 
-// ---------- Memori dinamis ----------
+//  Memori dinamis 
 void inisialisasi(DaftarBuku& d, int kapasitasAwal) {
     if (kapasitasAwal < 1) kapasitasAwal = 1;
     d.data = new Buku[kapasitasAwal];
@@ -33,7 +33,7 @@ static void perbesar(DaftarBuku& d) {
     d.kapasitas = kapBaru;
 }
 
-// ---------- Validasi ----------
+// Validasi
 // Format awalan + "-" + 3 digit, contoh "BK-001"
 bool formatKodeValid(const string& kode, const string& awalan) {
     if (kode.size() != awalan.size() + 4) return false;
@@ -50,7 +50,7 @@ static bool bukuValid(const Buku& b) {
            b.kategori < JML_KATEGORI && b.tahun > 0 && b.stok >= 0;
 }
 
-// ---------- F1: tambah, cari, ubah, hapus ----------
+// F1: tambah, cari, ubah, hapus 
 Buku* cariKode(DaftarBuku& d, const string& kode) {
     for (int i = 0; i < d.n; i++)
         if (d.data[i].kode == kode) return &d.data[i];
@@ -101,7 +101,7 @@ bool hapusBuku(DaftarBuku& d, const string& kode,
     return hapusBuku(d, kode);
 }
 
-// ---------- Tampilan ----------
+// Tampilan
 void tampilBuku(const DaftarBuku& d) {
     cout << left << setw(8) << "Kode" << setw(26) << "Judul"
          << setw(16) << "Penulis" << setw(13) << "Kategori"
@@ -118,7 +118,7 @@ void tampilBuku(const DaftarBuku& d) {
     }
 }
 
-// ---------- Input aman ----------
+// Input
 static int bacaInt(const string& label, int mn, int mx) {
     int x;
     while (true) {
