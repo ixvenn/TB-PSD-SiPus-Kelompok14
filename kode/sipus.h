@@ -51,7 +51,7 @@ struct DaftarTransaksi {
     Transaksi* data; int n, kapasitas;
 };
 
-// ---- Modul Buku (Mahasiswa A) ----
+// Modul Buku (Mahasiswa A) 
 void inisialisasi(DaftarBuku& d, int kapasitasAwal);
 void bebaskan(DaftarBuku& d);
 bool tambahBuku(DaftarBuku& d, const Buku& b);
@@ -69,4 +69,43 @@ int  binarySearchKode(const Buku arr[], int kiri,
                       int kanan, const string& kode);
 void menuBuku(DaftarBuku& d, const DaftarTransaksi& t);
 
+// Modul Anggota (Mahasiswa B)
+void inisialisasi(DaftarAnggota& d, int kapasitasAwal);
+void bebaskan(DaftarAnggota& d);
+bool tambahAnggota(DaftarAnggota& d, const Anggota& a);
+bool ubahAnggota(DaftarAnggota& d, const string& id,
+                 const Anggota& baru);
+Anggota* cariAnggota(DaftarAnggota& d, const string& id);
+const Anggota* cariAnggota(const DaftarAnggota& d,
+                           const string& id);
+void tampilAnggota(const DaftarAnggota& d);
+void menuAnggota(DaftarAnggota& d);
+
+// Modul Transaksi (Mahasiswa B)
+void inisialisasi(DaftarTransaksi& d, int kapasitasAwal);
+void bebaskan(DaftarTransaksi& d);
+
+bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b,
+                DaftarAnggota& a, const string& idAg,
+                const string& kodeBk, const Tanggal& tgl);
+
+bool kembalikanBuku(DaftarTransaksi& t, DaftarBuku& b,
+                   DaftarAnggota& a, int nomor,
+                   const Tanggal& tgl);
+
+bool tanggalValid(const Tanggal& tgl);
+int selisihHari(const Tanggal& awal, const Tanggal& akhir);
+int totalDendaRekursif(const Transaksi arr[], int n);
+
+void riwayatTransaksiRekursif(const Transaksi arr[], int n,
+                            const string& idAnggota);
+void tampilTransaksi(const DaftarTransaksi& t);
+
+// Modul Laporan (Mahasiswa B)
+void isiRekap(const DaftarTransaksi& t,
+              const DaftarBuku& b,
+              int rekap[][JML_BULAN]);
+
+void tampilRekap(const int rekap[][JML_BULAN],
+                 const string namaKategori[]);
 #endif
