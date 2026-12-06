@@ -69,7 +69,7 @@ const Anggota* cariAnggota(const DaftarAnggota& d,
 // Menambahkan anggota baru
 bool tambahAnggota(DaftarAnggota& d, const Anggota& a) {
     // Validasi format ID
-    if (!formatKodeValid(a.id, "AG-")) {
+    if (!formatKodeValid(a.id, "AG")) {
         return false;
     }
 
