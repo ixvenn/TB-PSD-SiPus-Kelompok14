@@ -85,7 +85,7 @@ static void menuPinjam(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t) {
 
 // F4 - Pengembalian Buku
 static void menuKembali(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t) {
-    cout << "\n### F3 - Peminjaman Buku\n";
+    cout << "\n### F4 - Pengembalian Buku\n";
     int nomor = bacaInt("Nomor transaksi : ", 1, 2000000000);
     Tanggal tgl;
     if (!bacaTanggal(tgl)) return;
@@ -156,7 +156,7 @@ int main() {
         cout << "\n## SiPus - Perpustakaan Mini\n"
              << "1. Kelola Buku      5. Kembalikan Buku\n"
              << "2. Kelola Anggota   6. Cari Buku\n"
-             << "3. Daftar Buku      7. Laporan Bulanan\n"
+             << "3. Daftar Buku      7. Laporan\n"
              << "4. Pinjam Buku      8. Urutkan Buku\n"
              << "0. Keluar\n";
         pilihan = bacaInt("Pilihan: ", 0, 8);
