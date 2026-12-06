@@ -449,13 +449,17 @@ void ujiRekursifTransaksi() {
     bebaskan(b);
 }
 
+void ujiMergeSort();
+
 int main() {
     ujiModulBuku();
+    ujiMergeSort();
     ujiModulAnggota();
     ujiPeminjaman();
     ujiPengembalian();
     ujiRekap();
     ujiRekursifTransaksi();
+    ujiMergeSort();
 
     cout << "\n===== HASIL PENGUJIAN =====\n"
          << "Lulus : " << lulus << '\n'
