@@ -406,3 +406,119 @@ void tampilRekap(const int rekap[][JML_BULAN],
 
     cout << '\n';
 }
+
+
+// F8: Total Denda dan Riwayat Transaksi
+
+// Menghitung total denda secara rekursif
+int totalDendaRekursif(const Transaksi arr[], int n) {
+    // Base case
+    if (n <= 0) {
+        return 0;
+    }
+
+    // Recursive case
+    int subtotal = totalDendaRekursif(arr, n - 1);
+    int denda = arr[n - 1].denda;
+
+    // Mencegah integer overflow
+    if (denda > std::numeric_limits<int>::max() - subtotal) {
+        return std::numeric_limits<int>::max();
+    }
+
+    return subtotal + denda;
+}
+
+// Menampilkan tanggal
+static void tampilTanggal(const Tanggal& tgl) {
+    cout << tgl.hari << '/'
+         << tgl.bulan << '/'
+         << tgl.tahun;
+}
+
+// Menampilkan detail satu transaksi
+static void tampilDetailTransaksi(const Transaksi& tr) {
+    cout << "\nNomor transaksi : " << tr.nomor
+         << "\nID anggota      : " << tr.idAnggota
+         << "\nKode buku       : " << tr.kodeBuku
+         << "\nTanggal pinjam  : ";
+
+    tampilTanggal(tr.tglPinjam);
+
+    cout << "\nTanggal kembali : ";
+
+    if (tr.selesai) {
+        tampilTanggal(tr.tglKembali);
+    } else {
+        cout << "-";
+    }
+
+    cout << "\nStatus          : "
+         << (tr.selesai ? "Selesai" : "Dipinjam")
+         << "\nDenda           : Rp" << tr.denda
+         << "\n--------------------------------\n";
+}
+
+// Fungsi pembantu rekursif untuk riwayat anggota
+static int cariRiwayatRekursif(const Transaksi arr[],
+                               int n,
+                               const string& idAnggota) {
+    // Base case
+    if (n <= 0) {
+        return 0;
+    }
+
+    // Recursive case
+    int jumlah = cariRiwayatRekursif(
+        arr, n - 1, idAnggota
+    );
+
+    // Memeriksa transaksi saat ini
+    const Transaksi& tr = arr[n - 1];
+
+    if (tr.idAnggota == idAnggota) {
+        tampilDetailTransaksi(tr);
+        jumlah++;
+    }
+
+    return jumlah;
+}
+
+// Menampilkan riwayat transaksi seorang anggota
+void riwayatTransaksiRekursif(const Transaksi arr[],
+                             int n,
+                             const string& idAnggota) {
+
+    cout << "\n===== RIWAYAT TRANSAKSI =====\n"
+         << "ID anggota: " << idAnggota << '\n';
+
+    int jumlah = cariRiwayatRekursif(
+        arr, n, idAnggota
+    );
+
+    if (jumlah == 0) {
+        cout << "Tidak ada riwayat transaksi.\n";
+    }
+
+    cout << "Total transaksi: " << jumlah << '\n';
+}
+
+// Menampilkan seluruh transaksi
+void tampilTransaksi(const DaftarTransaksi& t) {
+    cout << "\n===== DAFTAR TRANSAKSI =====\n";
+
+    if (t.n == 0) {
+        cout << "Belum ada transaksi.\n";
+        return;
+    }
+
+    for (int i = 0; i < t.n; i++) {
+        tampilDetailTransaksi(t.data[i]);
+    }
+
+    cout << "Total transaksi : " << t.n << '\n';
+
+    cout << "Total denda     : Rp"
+         << totalDendaRekursif(t.data, t.n)
+         << '\n';
+}
