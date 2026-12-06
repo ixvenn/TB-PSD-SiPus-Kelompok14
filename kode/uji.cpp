@@ -464,3 +464,25 @@ int main() {
 
     return gagal == 0 ? 0 : 1;
 }
+
+void ujiMergeSort() {
+    cout << "\n===== Fitur tambahan - Merge sort =====\n";
+    DaftarBuku d, s;
+    inisialisasi(d, 2); inisialisasi(s, 2);
+    const char* judul[] = {"Zebra", "apel", "Mangga", "buah", "Cabai", "durian"};
+    for (int i = 0; i < 6; i++) {
+        string k = "BK-00" + to_string(i + 1);
+        Buku b{k, judul[i], "X", 0, 2020, 1, 0};
+        tambahBuku(d, b); tambahBuku(s, b);
+    }
+    long long m = urutkanJudulMerge(d);
+    long long q = urutkanJudulSederhana(s);
+    bool sama = d.n == 6 && s.n == 6;
+    for (int i = 0; i < d.n; i++) sama = sama && d.data[i].kode == s.data[i].kode;
+    cek(sama && d.data[0].judul == "apel" && d.data[5].judul == "Zebra",
+        "Merge sort sama hasilnya dengan selection sort");
+    cek(m > 0 && q == 15 && m < q, "Merge sort melakukan lebih sedikit perbandingan");
+    DaftarBuku k; inisialisasi(k, 2);
+    cek(urutkanJudulMerge(k) == 0, "Merge sort daftar kosong");
+    bebaskan(k); bebaskan(s); bebaskan(d);
+}
