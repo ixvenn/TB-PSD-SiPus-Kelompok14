@@ -82,7 +82,7 @@ bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& baru) {
     return true;
 }
 
-bool hapusBuku(DaftarBuku& d, const string& kode) {
+static bool hapusBukuInternal(DaftarBuku& d, const string& kode) {
     for (int i = 0; i < d.n; i++) {
         if (d.data[i].kode == kode) {
             for (int j = i; j < d.n - 1; j++) d.data[j] = d.data[j + 1];
@@ -97,8 +97,8 @@ bool hapusBuku(DaftarBuku& d, const string& kode,
                const DaftarTransaksi& t) {
     for (int i = 0; i < t.n; i++)
         if (t.data[i].kodeBuku == kode && !t.data[i].selesai)
-            return false;                 // masih dipinjam
-    return hapusBuku(d, kode);
+            return false; // masih dipinjam
+    return hapusBukuInternal(d, kode);
 }
 
 // Tampilan

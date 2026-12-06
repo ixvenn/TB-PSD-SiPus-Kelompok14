@@ -56,8 +56,7 @@ struct DaftarTransaksi {
 void inisialisasi(DaftarBuku& d, int kapasitasAwal);
 void bebaskan(DaftarBuku& d);
 bool tambahBuku(DaftarBuku& d, const Buku& b);
-bool hapusBuku(DaftarBuku& d, const string& kode);
-// Versi lengkap: menolak hapus jika buku masih dipinjam (ada transaksi belum selesai)
+// Menolak penghapusan buku yang masih dipinjam
 bool hapusBuku(DaftarBuku& d, const string& kode,
                const DaftarTransaksi& t);
 bool ubahBuku(DaftarBuku& d, const string& kode, const Buku& baru);
