@@ -1,0 +1,74 @@
+DATA BUKU SIPUS
+================
+Format kategori sesuai program:
+0 = Pemrograman
+1 = Basis Data
+2 = Jaringan
+3 = Matematika
+4 = Umum
+
+Kode    : BK-001
+Judul   : Algoritma
+Penulis : Rinaldi Munir
+Kategori: 0 (Pemrograman)
+Tahun   : 2021
+Stok    : 3
+Dipinjam: 1
+
+Kode    : BK-002
+Judul   : Struktur Data
+Penulis : Abdul Kadir
+Kategori: 0 (Pemrograman)
+Tahun   : 2022
+Stok    : 2
+Dipinjam: 0
+
+Kode    : BK-003
+Judul   : Basis Data
+Penulis : Fathansyah
+Kategori: 1 (Basis Data)
+Tahun   : 2020
+Stok    : 2
+Dipinjam: 1
+
+Kode    : BK-004
+Judul   : Jaringan Komputer
+Penulis : Onno W. Purbo
+Kategori: 2 (Jaringan)
+Tahun   : 2021
+Stok    : 1
+Dipinjam: 1
+
+Kode    : BK-005
+Judul   : Matematika
+Penulis : M. Cholik
+Kategori: 3 (Matematika)
+Tahun   : 2019
+Stok    : 0
+Dipinjam: 0
+
+
+
+
+DATA ANGGOTA SIPUS
+==================
+
+ID anggota : AG-001
+Nama       : Dodik
+Prodi      : Teknologi Informasi
+
+ID anggota : AG-002
+Nama       : Budi
+Prodi      : Teknologi Informasi
+
+ID anggota : AG-003
+Nama       : Andi
+Prodi      : Sistem Informasi
+
+ID anggota : AG-004
+Nama       : Siti
+Prodi      : Teknik Informatika
+
+ID anggota : AG-005
+Nama       : Made
+Prodi      : Teknologi Informasi
