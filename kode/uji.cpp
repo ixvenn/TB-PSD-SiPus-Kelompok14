@@ -487,5 +487,52 @@ void ujiMergeSort() {
     cek(m > 0 && q == 15 && m < q, "Merge sort melakukan lebih sedikit perbandingan");
     DaftarBuku k; inisialisasi(k, 2);
     cek(urutkanJudulMerge(k) == 0, "Merge sort daftar kosong");
+
+    // Pengujian satu buku
+    tambahBuku(k, {"BK-001", "Algoritma", "Budi", 0, 2024, 2, 0});
+    cek(urutkanJudulMerge(k) == 0 && k.n == 1 &&
+        k.data[0].kode == "BK-001",
+        "Merge sort satu buku");
+
+    // Pengujian judul duplikat dan jumlah elemen ganjil
+    DaftarBuku duplikat;
+    inisialisasi(duplikat, 2);
+    tambahBuku(duplikat, {"BK-001", "Zebra", "Budi", 0, 2024, 2, 4});
+    tambahBuku(duplikat, {"BK-002", "Algoritma", "Sari", 1, 2023, 3, 7});
+    tambahBuku(duplikat, {"BK-003", "algoritma", "Andi", 2, 2022, 1, 9});
+
+    urutkanJudulMerge(duplikat);
+
+    cek(duplikat.n == 3 &&
+        duplikat.data[0].kode == "BK-002" &&
+        duplikat.data[1].kode == "BK-003",
+        "Merge sort judul duplikat tanpa peka kapital");
+
+    cek(duplikat.n == 3 &&
+        duplikat.data[0].judul == "Algoritma" &&
+        duplikat.data[1].judul == "algoritma" &&
+        duplikat.data[2].judul == "Zebra",
+        "Merge sort jumlah elemen ganjil");
+
+    // Pengujian keutuhan record
+    cek(duplikat.n == 3 &&
+        duplikat.data[0].kode == "BK-002" &&
+        duplikat.data[0].judul == "Algoritma" &&
+        duplikat.data[0].penulis == "Sari" &&
+        duplikat.data[0].kategori == 1 &&
+        duplikat.data[0].tahun == 2023 &&
+        duplikat.data[0].stok == 3 &&
+        duplikat.data[0].totalDipinjam == 7,
+        "Merge sort menjaga keutuhan record");
+
+    // Pengujian data yang sudah terurut
+    urutkanJudulMerge(duplikat);
+    cek(duplikat.n == 3 &&
+        duplikat.data[0].kode == "BK-002" &&
+        duplikat.data[1].kode == "BK-003" &&
+        duplikat.data[2].kode == "BK-001",
+        "Merge sort data sudah terurut");
+
+    bebaskan(duplikat);
     bebaskan(k); bebaskan(s); bebaskan(d);
 }
