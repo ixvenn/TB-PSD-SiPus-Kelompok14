@@ -1,7 +1,7 @@
 // buku.cpp - Modul Buku (Mahasiswa A): F1 kelola buku
 #include <iostream>
 #include <iomanip>
-#include <limits>
+#include <sstream>
 #include "sipus.h"
 using namespace std;
 
@@ -45,9 +45,11 @@ bool formatKodeValid(const string& kode, const string& awalan) {
 }
 
 static bool bukuValid(const Buku& b) {
-    return formatKodeValid(b.kode, "BK") && !b.judul.empty() &&
-           !b.penulis.empty() && b.kategori >= 0 &&
-           b.kategori < JML_KATEGORI && b.tahun > 0 && b.stok >= 0;
+    return formatKodeValid(b.kode, "BK") &&
+           b.judul.find_first_not_of(" \t\r\n") != string::npos &&
+           b.penulis.find_first_not_of(" \t\r\n") != string::npos &&
+           b.kategori >= 0 && b.kategori < JML_KATEGORI &&
+           b.tahun > 0 && b.stok >= 0;
 }
 
 // F1: tambah, cari, ubah, hapus 
@@ -121,17 +123,14 @@ void tampilBuku(const DaftarBuku& d) {
 
 // Input
 static int bacaInt(const string& label, int mn, int mx) {
-    int x;
+    string baris;
     while (true) {
         cout << label;
-        if (cin >> x && x >= mn && x <= mx) {
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            return x;
-        }
-        if (cin.eof()) return mn;         // hindari loop tak berhingga
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "  Masukan tidak valid (" << mn << ".." << mx << ").\n";
+        if (!getline(cin, baris)) return mn;
+        istringstream ss(baris);
+        int x;
+        if (ss >> x && (ss >> ws).eof() && x >= mn && x <= mx) return x;
+        cout << "Masukan tidak valid (" << mn << ".." << mx << ").\n";
     }
 }
 
@@ -139,9 +138,9 @@ static string bacaTeks(const string& label) {
     string s;
     while (true) {
         cout << label;
-        getline(cin, s);
-        if (!s.empty() || cin.eof()) return s;
-        cout << "  Tidak boleh kosong.\n";
+        if (!getline(cin, s)) return "";
+        if (s.find_first_not_of(" \t\r\n") != string::npos) return s;
+        cout << "Tidak boleh kosong.\n";
     }
 }
 
@@ -175,15 +174,21 @@ void menuBuku(DaftarBuku& d, const DaftarTransaksi& t) {
         cout << "\n### F1 - Kelola Buku\n1. Tambah\n2. Ubah\n3. Hapus\n"
              << "4. Tampilkan\n0. Kembali\n";
         p = bacaInt("Pilihan: ", 0, 4);
-        if (p == 1) {
+                if (p == 1) {
             Buku b = bacaBukuBaru(bacaKode());
+            if (cin.fail()) return;
             cout << (tambahBuku(d, b) ? ">> Buku ditambahkan.\n"
-                                      : ">> Gagal: kode sudah dipakai.\n");
+                                      : ">> Gagal: data tidak valid atau kode sudah dipakai.\n");
         } else if (p == 2) {
             string k = bacaKode();
+            if (cin.fail()) return;
             if (cariKode(d, k) == nullptr) cout << ">> Buku tidak ditemukan.\n";
-            else cout << (ubahBuku(d, k, bacaBukuBaru(k))
+            else {
+                Buku baru = bacaBukuBaru(k);
+                if (cin.fail()) return;
+                cout << (ubahBuku(d, k, baru)
                               ? ">> Data diubah.\n" : ">> Gagal mengubah.\n");
+            }
         } else if (p == 3) {
             string k = bacaKode();
             if (cariKode(d, k) == nullptr) cout << ">> Buku tidak ditemukan.\n";

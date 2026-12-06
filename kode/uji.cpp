@@ -27,12 +27,27 @@ void ujiModulBuku() {
     cek(!tambahBuku(d, salah), "F1 - Stok negatif ditolak");
     salah = b3; salah.kategori = JML_KATEGORI;
     cek(!tambahBuku(d, salah), "F1 - Kategori tidak valid ditolak");
+    salah = b3; salah.judul = "";
+    cek(!tambahBuku(d, salah), "F1 - Judul kosong ditolak");
+    salah = b3; salah.judul = "   ";
+    cek(!tambahBuku(d, salah), "F1 - Judul hanya spasi ditolak");
+    salah = b3; salah.penulis = "";
+    cek(!tambahBuku(d, salah), "F1 - Penulis kosong ditolak");
+    salah = b3; salah.penulis = "   ";
+    cek(!tambahBuku(d, salah), "F1 - Penulis hanya spasi ditolak");
+    salah = b3; salah.tahun = 0;
+    cek(!tambahBuku(d, salah), "F1 - Tahun tidak valid ditolak");
     cek(tambahBuku(d, b3) && d.n == 3 && d.kapasitas >= 3 &&
         cariKode(d, b1.kode) && cariKode(d, b2.kode), "F1 - Array membesar dan data terjaga");
     Buku baru = b1; baru.penulis = "Wati"; baru.totalDipinjam = 0;
     bool ubah = ubahBuku(d, b1.kode, baru);
     Buku* p = cariKode(d, b1.kode);
     cek(ubah && p && p->penulis == "Wati" && p->totalDipinjam == 4, "F1 - Ubah tanpa merusak statistik");
+    Buku tidakValid = baru;
+    tidakValid.judul = "   ";
+    cek(!ubahBuku(d, b1.kode, tidakValid) &&
+        p && p->judul == b1.judul && p->penulis == "Wati",
+        "F1 - Perubahan data tidak valid ditolak");
     Transaksi aktif{}; aktif.kodeBuku = b1.kode; aktif.selesai = false;
     DaftarTransaksi t{&aktif, 1, 1};
     cek(!hapusBuku(d, b1.kode, t) && cariKode(d, b1.kode), "F1 - Buku masih dipinjam tidak boleh dihapus");
