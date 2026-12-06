@@ -110,10 +110,39 @@ void ujiPeminjaman() {
     cek(!t.data && t.n == 0 && t.kapasitas == 0, "F3 - Bebaskan memori");
 }
 
+// Pengujian F4: Pengembalian buku dan denda
+void ujiPengembalian() {
+    cout << "\n===== F4 - Pengembalian =====\n";
+    DaftarBuku b; DaftarAnggota a; DaftarTransaksi t;
+    inisialisasi(b, 2); inisialisasi(a, 2); inisialisasi(t, 2);
+    bool siap = tambahBuku(b, {"BK-001", "Algoritma", "Budi", 0, 2024, 3, 0});
+    siap = tambahAnggota(a, {"AG-001", "Andi", "Informatika", 0}) && siap;
+    for (int i = 0; i < 3; i++) siap = pinjamBuku(t,b,a,"AG-001","BK-001",{3,11,2026}) && siap;
+    cek(siap, "F4 - Persiapan tiga pinjaman");
+    if (!siap) { bebaskan(t); bebaskan(a); bebaskan(b); return; }
+    cek(!kembalikanBuku(t,b,a,999,{10,11,2026}), "F4 - Nomor tidak ditemukan");
+    cek(!kembalikanBuku(t,b,a,1,{31,11,2026}), "F4 - Tanggal tidak valid");
+    cek(!kembalikanBuku(t,b,a,1,{2,11,2026}), "F4 - Kembali sebelum pinjam ditolak");
+    cek(!t.data[0].selesai && t.data[0].denda == 0 && b.data[0].stok == 0 && a.data[0].sedangPinjam == 3, "F4 - Penolakan tidak mengubah data");
+    cek(kembalikanBuku(t,b,a,1,{8,11,2026}) && t.data[0].denda == 0, "F4 - Kembali lebih awal tanpa denda");
+    cek(kembalikanBuku(t,b,a,2,{10,11,2026}) && t.data[1].denda == 0, "F4 - Tepat tujuh hari tanpa denda");
+    cek(kembalikanBuku(t,b,a,3,{13,11,2026}) && t.data[2].denda == 3000, "F4 - Terlambat tiga hari");
+    cek(t.data[2].selesai && t.data[2].tglKembali.hari == 13 && t.data[2].tglKembali.bulan == 11 && t.data[2].tglKembali.tahun == 2026, "F4 - Status dan tanggal kembali tersimpan");
+    cek(b.data[0].stok == 3 && b.data[0].totalDipinjam == 3 && a.data[0].sedangPinjam == 0, "F4 - Stok pulih dan penghitung konsisten");
+    cek(!kembalikanBuku(t,b,a,3,{14,11,2026}) && b.data[0].stok == 3 && t.data[2].denda == 3000, "F4 - Pengembalian ganda ditolak");
+    cek(selisihHari({30,11,2026},{1,12,2026}) == 1, "F4 - Selisih lintas bulan");
+    cek(selisihHari({31,12,2026},{1,1,2027}) == 1, "F4 - Selisih lintas tahun");
+    cek(selisihHari({28,2,2024},{1,3,2024}) == 2 && selisihHari({28,2,2026},{1,3,2026}) == 1, "F4 - Tahun kabisat dan biasa");
+    cek(selisihHari({3,11,2026},{3,11,2026}) == 0, "F4 - Tanggal sama");
+    cek(hapusBuku(b,"BK-001",t), "F4 - Buku boleh dihapus setelah semua kembali");
+    bebaskan(t); bebaskan(a); bebaskan(b);
+}
+
 int main() {
     ujiModulBuku();
     ujiModulAnggota();
     ujiPeminjaman();
+    ujiPengembalian();
     cout << "\n===== HASIL PENGUJIAN =====\n"
          << "Lulus : " << lulus << '\n'
          << "Gagal : " << gagal << '\n'
