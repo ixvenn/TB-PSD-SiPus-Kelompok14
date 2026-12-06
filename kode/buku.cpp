@@ -10,7 +10,7 @@ const string NAMA_KATEGORI[JML_KATEGORI] =
 
 //  Memori dinamis 
 void inisialisasi(DaftarBuku& d, int kapasitasAwal) {
-    if (kapasitasAwal < 1) kapasitasAwal = 1;
+    if (kapasitasAwal < 1 || kapasitasAwal > 4) kapasitasAwal = 4;
     d.data = new Buku[kapasitasAwal];
     d.n = 0;
     d.kapasitas = kapasitasAwal;
@@ -251,13 +251,55 @@ void urutkanKode(DaftarBuku& d) {
 }
 
 // Selection sort menurut judul (menaik, tidak peka huruf besar/kecil).
-void urutkanJudul(DaftarBuku& d) {
+// Mengembalikan jumlah perbandingan (untuk dibandingkan dengan merge sort).
+long long urutkanJudulSederhana(DaftarBuku& d) {
+    long long banding = 0;
     for (int i = 0; i < d.n - 1; i++) {
         int min = i;
-        for (int j = i + 1; j < d.n; j++)
+        for (int j = i + 1; j < d.n; j++) {
+            banding++;
             if (kecil(d.data[j].judul) < kecil(d.data[min].judul)) min = j;
+        }
         if (min != i) tukar(d.data[i], d.data[min]);
     }
+    return banding;
+}
+
+void urutkanJudul(DaftarBuku& d) {
+    urutkanJudulSederhana(d);
+}
+
+// Fitur tambahan: merge sort rekursif (menurut judul)
+static void gabung(Buku arr[], Buku tmp[], int kiri, int tengah,
+                   int kanan, long long& banding) {
+    int i = kiri, j = tengah + 1, k = kiri;
+    while (i <= tengah && j <= kanan) {
+        banding++;
+        if (kecil(arr[i].judul) <= kecil(arr[j].judul)) tmp[k++] = arr[i++];
+        else tmp[k++] = arr[j++];
+    }
+    while (i <= tengah) tmp[k++] = arr[i++];
+    while (j <= kanan) tmp[k++] = arr[j++];
+    for (int x = kiri; x <= kanan; x++) arr[x] = tmp[x];
+}
+
+static void mergeSortRekursif(Buku arr[], Buku tmp[], int kiri, int kanan,
+                              long long& banding) {
+    if (kiri >= kanan) return;                       // basis: 0/1 elemen
+    int tengah = kiri + (kanan - kiri) / 2;
+    mergeSortRekursif(arr, tmp, kiri, tengah, banding);
+    mergeSortRekursif(arr, tmp, tengah + 1, kanan, banding);
+    gabung(arr, tmp, kiri, tengah, kanan, banding);
+}
+
+// Mengembalikan jumlah perbandingan.
+long long urutkanJudulMerge(DaftarBuku& d) {
+    long long banding = 0;
+    if (d.n < 2) return 0;
+    Buku* tmp = new Buku[d.n];
+    mergeSortRekursif(d.data, tmp, 0, d.n - 1, banding);
+    delete[] tmp;
+    return banding;
 }
 
 // Selection sort menurut totalDipinjam (menurun: terpopuler di atas).
@@ -294,12 +336,25 @@ void menuCari(DaftarBuku& d) {
 
 void menuUrut(DaftarBuku& d) {
     cout << "\n--- Urutkan Buku ---\n1. Kode\n2. Judul\n"
-         << "3. Jumlah dipinjam (terbanyak)\n0. Batal\n";
-    int p = bacaInt("Pilihan: ", 0, 3);
+         << "3. Jumlah dipinjam (terbanyak)\n"
+         << "4. Judul (bandingkan Merge Sort vs Selection Sort)\n0. Batal\n";
+    int p = bacaInt("Pilihan: ", 0, 4);
     if (p == 0) return;
     if (p == 1) urutkanKode(d);
     else if (p == 2) urutkanJudul(d);
-    else urutkanDipinjam(d);
+    else if (p == 3) urutkanDipinjam(d);
+    else {
+        if (d.n < 2) { cout << ">> Data kurang dari 2 buku.\n"; return; }
+        DaftarBuku salinan;                          // salinan untuk pembanding
+        salinan.data = new Buku[d.n];
+        salinan.n = salinan.kapasitas = d.n;
+        for (int i = 0; i < d.n; i++) salinan.data[i] = d.data[i];
+        long long sederhana = urutkanJudulSederhana(salinan);
+        long long merge = urutkanJudulMerge(d);
+        delete[] salinan.data;
+        cout << ">> Perbandingan Selection Sort: " << sederhana
+             << "\n>> Perbandingan Merge Sort    : " << merge << "\n";
+    }
     tampilBuku(d);
     urutkanKode(d);   // kembalikan urutan kode agar tambahBuku & binary search tetap valid
 }
