@@ -148,7 +148,7 @@ static string bacaKode() {
     string k;
     while (true) {
         k = bacaTeks("Kode (BK-xxx): ");
-        if (formatKodeValid(k, "BK") || cin.eof()) return k;
+        if (formatKodeValid(k, "BK") || cin.fail()) return k;
         cout << "  Format harus BK-xxx, contoh BK-001.\n";
     }
 }
@@ -174,7 +174,7 @@ void menuBuku(DaftarBuku& d, const DaftarTransaksi& t) {
         cout << "\n### F1 - Kelola Buku\n1. Tambah\n2. Ubah\n3. Hapus\n"
              << "4. Tampilkan\n0. Kembali\n";
         p = bacaInt("Pilihan: ", 0, 4);
-                if (p == 1) {
+        if (p == 1) {
             Buku b = bacaBukuBaru(bacaKode());
             if (cin.fail()) return;
             cout << (tambahBuku(d, b) ? ">> Buku ditambahkan.\n"
@@ -191,13 +191,14 @@ void menuBuku(DaftarBuku& d, const DaftarTransaksi& t) {
             }
         } else if (p == 3) {
             string k = bacaKode();
+            if (cin.fail()) return;
             if (cariKode(d, k) == nullptr) cout << ">> Buku tidak ditemukan.\n";
             else cout << (hapusBuku(d, k, t) ? ">> Buku dihapus.\n"
                               : ">> Ditolak: buku masih dipinjam.\n");
         } else if (p == 4) {
             tampilBuku(d);
         }
-    } while (p != 0 && !cin.eof());
+    } while (p != 0 && !cin.fail());
 }
 
 // fungsi bantu
@@ -327,17 +328,19 @@ void menuCari(DaftarBuku& d) {
         p = bacaInt("Pilihan: ", 0, 2);
         if (p == 1) {
             string kata = bacaTeks("Kata kunci judul: ");
+            if (cin.fail()) return;
             if (cariJudul(d, kata) == 0)
                 cout << ">> Tidak ada judul yang cocok.\n";
         } else if (p == 2) {
-            string kode = bacaTeks("Kode (BK-xxx): ");
+            string kode = bacaKode();
+            if (cin.fail()) return;
             urutkanKode(d);              // binary search butuh data terurut
             int pos = binarySearchKode(d.data, 0, d.n - 1, kode);
             if (pos < 0) cout << ">> Kode tidak ditemukan.\n";
             else cout << ">> " << d.data[pos].kode << " | "
                       << d.data[pos].judul << " | stok " << d.data[pos].stok << "\n";
         }
-    } while (p != 0 && !cin.eof());
+    } while (p != 0 && !cin.fail());
 }
 
 void menuUrut(DaftarBuku& d) {

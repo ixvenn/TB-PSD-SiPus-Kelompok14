@@ -113,7 +113,7 @@ static void menuKembali(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t) {
         cout << ">> Tepat waktu. Tidak ada denda.\n";
 }
 
-// F7 dan F8 - Laporanq
+// F7 dan F8 - Laporan
 static void menuLaporan(const DaftarBuku& b, const DaftarTransaksi& t) {
     int p;
     do {
@@ -124,6 +124,7 @@ static void menuLaporan(const DaftarBuku& b, const DaftarTransaksi& t) {
         p = bacaInt("Pilihan: ", 0, 4);
         if (p == 1) {
             int tahun = bacaInt("Tahun (0 = semua tahun): ", 0, 9999);
+            if (cin.fail()) return;
             int rekap[JML_KATEGORI][JML_BULAN];
             isiRekap(t, b, rekap, tahun);
             if (tahun == 0)
@@ -140,7 +141,7 @@ static void menuLaporan(const DaftarBuku& b, const DaftarTransaksi& t) {
         } else if (p == 4) {
             tampilTransaksi(t);
         }
-    } while (p != 0 && !cin.eof());
+    } while (p != 0 && !cin.fail());
 }
 
 int main() {
