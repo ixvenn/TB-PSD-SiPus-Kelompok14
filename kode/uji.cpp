@@ -1,4 +1,4 @@
-// uji.cpp - Pengujian awal SiPus (F1, F2, F5, F6)
+// uji.cpp - Pengujian fungsional SiPus
 #include "sipus.h"
 #include <iostream>
 #include <sstream>
@@ -10,7 +10,7 @@ void cek(bool kondisi, const string& nama) {
 }
 
 void ujiModulBuku() {
-    cout << "\n===== F1, F5, F6 - Pengujian silang =====\n";
+    cout << "\n### F1 - Kelola Buku\n";
     DaftarBuku d;
     inisialisasi(d, 2);
     cek(d.data != nullptr && d.n == 0 && d.kapasitas == 2, "F1 - Inisialisasi");
@@ -34,15 +34,29 @@ void ujiModulBuku() {
     Buku* p = cariKode(d, b1.kode);
     cek(ubah && p && p->penulis == "Wati" && p->totalDipinjam == 4, "F1 - Ubah tanpa merusak statistik");
     Transaksi aktif{}; aktif.kodeBuku = b1.kode; aktif.selesai = false;
-    DaftarTransaksi t{&aktif, 1, 1}; // fixture sementara, bukan array milik modul transaksi
+    DaftarTransaksi t{&aktif, 1, 1};
     cek(!hapusBuku(d, b1.kode, t) && cariKode(d, b1.kode), "F1 - Buku masih dipinjam tidak boleh dihapus");
     cek(!hapusBuku(d, "BK-999", t), "F1 - Hapus kode tidak ada ditolak");
-    // Pengujian pencarian judul
+    aktif.selesai = true;
+    cek(hapusBuku(d, b1.kode, t) && d.n == 2 && !cariKode(d, b1.kode), "F1 - Buku selesai dipinjam dapat dihapus");
+    bebaskan(d);
+    cek(d.data == nullptr && d.n == 0 && d.kapasitas == 0, "F1 - Bebaskan memori");
+}
+
+void ujiPencarian() {
+    cout << "\n### F5 - Pencarian Buku\n";
+    DaftarBuku d;
+    inisialisasi(d, 2);
+    bool siap = tambahBuku(d, {"BK-002", "algoritma", "Sari", 0, 2023, 1, 9});
+    siap = tambahBuku(d, {"BK-001", "Struktur Data", "Wati", 0, 2024, 2, 4}) && siap;
+    siap = tambahBuku(d, {"BK-003", "Basis Data", "Andi", 1, 2022, 3, 1}) && siap;
+    cek(siap && d.n == 3, "F5 - Persiapan data buku");
+    if (!siap) { bebaskan(d); return; }
+
     ostringstream hasilCari;
     streambuf* coutAsli = cout.rdbuf(hasilCari.rdbuf());
     int ditemukan = cariJudul(d, "DATA");
     cout.rdbuf(coutAsli);
-
     cek(ditemukan == 2 &&
         hasilCari.str().find("BK-001 | Struktur Data | Wati | stok 2") != string::npos &&
         hasilCari.str().find("BK-003 | Basis Data | Andi | stok 3") != string::npos &&
@@ -54,26 +68,39 @@ void ujiModulBuku() {
     cout.rdbuf(hasilCari.rdbuf());
     ditemukan = cariJudul(d, "tidak ada");
     cout.rdbuf(coutAsli);
+    cek(ditemukan == 0 && hasilCari.str().empty(), "F5 - Judul tidak ditemukan");
 
-    cek(ditemukan == 0 && hasilCari.str().empty(),
-        "F5 - Judul tidak ditemukan");
+    urutkanKode(d);
+    cek(binarySearchKode(d.data, 0, d.n - 1, "BK-003") == 2, "F5 - Binary search menemukan kode");
+    cek(binarySearchKode(d.data, 0, d.n - 1, "BK-999") == -1, "F5 - Binary search kode tidak ada");
+    cek(binarySearchKode(nullptr, 0, -1, "BK-001") == -1, "F5 - Binary search array kosong");
+    bebaskan(d);
+}
+
+void ujiPengurutan() {
+    cout << "\n### F6 - Pengurutan Buku\n";
+    DaftarBuku d;
+    inisialisasi(d, 2);
+    Buku b1{"BK-001", "Struktur Data", "Wati", 0, 2024, 2, 4};
+    Buku b2{"BK-002", "algoritma", "Sari", 0, 2023, 1, 9};
+    Buku b3{"BK-003", "Basis Data", "Andi", 1, 2022, 3, 1};
+    bool siap = tambahBuku(d, b2);
+    siap = tambahBuku(d, b1) && siap;
+    siap = tambahBuku(d, b3) && siap;
+    cek(siap && d.n == 3, "F6 - Persiapan data buku");
+    if (!siap) { bebaskan(d); return; }
+
     urutkanJudul(d);
     cek(d.n == 3 && d.data[0].kode == b2.kode && d.data[1].kode == b3.kode && d.data[2].kode == b1.kode, "F6 - Urut judul menaik");
     urutkanDipinjam(d);
     cek(d.n == 3 && d.data[0].kode == b2.kode && d.data[1].kode == b1.kode && d.data[2].kode == b3.kode && d.data[0].stok == 1, "F6 - Urut dipinjam menurun dan record utuh");
     urutkanKode(d);
     cek(d.n == 3 && d.data[0].kode == b1.kode && d.data[1].kode == b2.kode && d.data[2].kode == b3.kode, "F6 - Urut kode menaik");
-    cek(binarySearchKode(d.data, 0, d.n - 1, b3.kode) == 2, "F5 - Binary search menemukan kode");
-    cek(binarySearchKode(d.data, 0, d.n - 1, "BK-999") == -1, "F5 - Binary search kode tidak ada");
-    cek(binarySearchKode(d.data, 0, -1, b1.kode) == -1, "F5 - Binary search array kosong");
-    aktif.selesai = true;
-    cek(hapusBuku(d, b1.kode, t) && d.n == 2 && !cariKode(d, b1.kode), "F1 - Buku selesai dipinjam dapat dihapus");
     bebaskan(d);
-    cek(d.data == nullptr && d.n == 0 && d.kapasitas == 0, "F1 - Bebaskan memori");
 }
 
 void ujiModulAnggota() {
-    cout << "\n===== F2 - Pengujian awal anggota =====\n";
+    cout << "\n### F2 - Kelola Anggota\n";
     DaftarAnggota d;
     inisialisasi(d, 2);
     cek(d.data && d.n == 0 && d.kapasitas == 2, "F2 - Inisialisasi");
@@ -100,7 +127,7 @@ void ujiModulAnggota() {
 }
 
 void ujiPeminjaman() {
-    cout << "\n===== F3 - Peminjaman =====\n";
+    cout << "\n### F3 - Peminjaman Buku\n";
     DaftarBuku b; DaftarAnggota a; DaftarTransaksi t;
     inisialisasi(b, 2); inisialisasi(a, 2); inisialisasi(t, 2);
     bool siap = tambahBuku(b, {"BK-001", "Algoritma", "Budi", 0, 2024, 5, 0});
@@ -131,7 +158,7 @@ void ujiPeminjaman() {
 
 // Pengujian F4: Pengembalian buku dan denda
 void ujiPengembalian() {
-    cout << "\n===== F4 - Pengembalian =====\n";
+    cout << "\n### F4 - Pengembalian Buku\n";
     DaftarBuku b; DaftarAnggota a; DaftarTransaksi t;
     inisialisasi(b, 2); inisialisasi(a, 2); inisialisasi(t, 2);
     bool siap = tambahBuku(b, {"BK-001", "Algoritma", "Budi", 0, 2024, 3, 0});
@@ -157,8 +184,9 @@ void ujiPengembalian() {
     bebaskan(t); bebaskan(a); bebaskan(b);
 }
 
-// Pengujian F7: Laporan Rekap Bulanan 
+// Pengujian F7: Laporan Rekap Bulanan
 void ujiRekap() {
+    cout << "\n### F7 - Laporan Bulanan\n";
     DaftarBuku b;
     DaftarAnggota a;
     DaftarTransaksi t;
@@ -299,7 +327,7 @@ void ujiRekap() {
 
 // Pengujian F8: Denda dan Riwayat Rekursif
 void ujiRekursifTransaksi() {
-    cout << "\n===== PENGUJIAN F8 =====\n";
+    cout << "\n### F8 - Denda dan Riwayat Transaksi\n";
 
     DaftarBuku b;
     DaftarAnggota a;
@@ -470,15 +498,18 @@ void ujiRekursifTransaksi() {
 void ujiMergeSort();
 
 int main() {
+    cout << "## Pengujian SiPus\n";
     ujiModulBuku();
-    ujiMergeSort();
     ujiModulAnggota();
     ujiPeminjaman();
     ujiPengembalian();
+    ujiPencarian();
+    ujiPengurutan();
     ujiRekap();
     ujiRekursifTransaksi();
+    ujiMergeSort();
 
-    cout << "\n===== HASIL PENGUJIAN =====\n"
+    cout << "\n## Hasil Pengujian\n"
          << "Lulus : " << lulus << '\n'
          << "Gagal : " << gagal << '\n'
          << "Total : " << lulus + gagal << '\n';
@@ -487,7 +518,7 @@ int main() {
 }
 
 void ujiMergeSort() {
-    cout << "\n===== Fitur tambahan - Merge sort =====\n";
+    cout << "\n### Fitur Tambahan - Merge Sort\n";
     DaftarBuku d, s;
     inisialisasi(d, 2); inisialisasi(s, 2);
     const char* judul[] = {"Zebra", "apel", "Mangga", "buah", "Cabai", "durian"};
