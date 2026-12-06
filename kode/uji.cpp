@@ -279,12 +279,183 @@ void ujiRekap() {
     bebaskan(b);
 }
 
+// Pengujian F8: Denda dan Riwayat Rekursif
+void ujiRekursifTransaksi() {
+    cout << "\n===== PENGUJIAN F8 =====\n";
+
+    DaftarBuku b;
+    DaftarAnggota a;
+    DaftarTransaksi t;
+
+    inisialisasi(b, 2);
+    inisialisasi(a, 2);
+    inisialisasi(t, 2);
+
+    // Uji 1: Base case total denda
+    cek(totalDendaRekursif(t.data, t.n) == 0,
+        "F8 - Total denda array kosong");
+
+    // Uji 2: Base case array nullptr
+    cek(totalDendaRekursif(nullptr, 0) == 0,
+        "F8 - Base case nullptr");
+
+    // Persiapan data
+    bool siap = tambahBuku(b, {
+        "BK-001", "Algoritma", "A", 0, 2024, 5, 0
+    });
+
+    siap = tambahBuku(b, {
+        "BK-002", "Basis Data", "B", 1, 2024, 5, 0
+    }) && siap;
+
+    siap = tambahAnggota(a, {
+        "AG-001", "Andi", "Informatika", 0
+    }) && siap;
+
+    siap = tambahAnggota(a, {
+        "AG-002", "Budi", "Informatika", 0
+    }) && siap;
+
+    siap = pinjamBuku(t, b, a,
+        "AG-001", "BK-001", {1, 1, 2026}) && siap;
+
+    siap = pinjamBuku(t, b, a,
+        "AG-001", "BK-002", {1, 1, 2026}) && siap;
+
+    siap = pinjamBuku(t, b, a,
+        "AG-002", "BK-001", {1, 1, 2026}) && siap;
+
+    siap = pinjamBuku(t, b, a,
+        "AG-002", "BK-002", {1, 1, 2026}) && siap;
+
+    // Uji 3: Persiapan empat transaksi
+    cek(siap && t.n == 4,
+        "F8 - Persiapan empat transaksi");
+
+    // Uji 4: Transaksi aktif belum memiliki denda
+    cek(totalDendaRekursif(t.data, t.n) == 0,
+        "F8 - Transaksi aktif tanpa denda");
+
+    // Pengembalian transaksi pertama
+    bool kembali1 = kembalikanBuku(
+        t, b, a, 1, {9, 1, 2026}
+    );
+
+    // Uji 5: Total satu transaksi
+    cek(kembali1 &&
+        totalDendaRekursif(t.data, 1) == 1000,
+        "F8 - Total satu transaksi Rp1000");
+
+    // Pengembalian transaksi kedua
+    bool kembali2 = kembalikanBuku(
+        t, b, a, 2, {11, 1, 2026}
+    );
+
+    // Uji 6: Total dua transaksi
+    cek(kembali2 &&
+        totalDendaRekursif(t.data, 2) == 4000,
+        "F8 - Total dua transaksi Rp4000");
+
+    // Pengembalian transaksi ketiga tepat waktu
+    bool kembali3 = kembalikanBuku(
+        t, b, a, 3, {8, 1, 2026}
+    );
+
+    // Uji 7: Total seluruh transaksi
+    cek(kembali3 &&
+        totalDendaRekursif(t.data, t.n) == 4000,
+        "F8 - Total seluruh transaksi Rp4000");
+
+    // Uji 8: Riwayat anggota AG-001
+    std::ostringstream out;
+    auto* lama = cout.rdbuf(out.rdbuf());
+
+    riwayatTransaksiRekursif(
+        t.data, t.n, "AG-001"
+    );
+
+    cout.rdbuf(lama);
+
+    string hasil = out.str();
+
+    cek(hasil.find("Total transaksi: 2") != string::npos &&
+        hasil.find("AG-002") == string::npos,
+        "F8 - Riwayat sesuai ID anggota");
+
+    // Uji 9: Urutan riwayat transaksi
+    size_t posisi1 = hasil.find("Nomor transaksi : 1");
+    size_t posisi2 = hasil.find("Nomor transaksi : 2");
+
+    cek(posisi1 != string::npos &&
+        posisi2 != string::npos &&
+        posisi1 < posisi2,
+        "F8 - Riwayat sesuai urutan transaksi");
+
+    // Uji 10: Anggota tanpa riwayat
+    out.str("");
+    out.clear();
+
+    lama = cout.rdbuf(out.rdbuf());
+
+    riwayatTransaksiRekursif(
+        t.data, t.n, "AG-999"
+    );
+
+    cout.rdbuf(lama);
+
+    cek(out.str().find(
+        "Tidak ada riwayat transaksi"
+    ) != string::npos,
+        "F8 - Anggota tanpa riwayat");
+
+    // Uji 11: Riwayat aktif dan selesai
+    out.str("");
+    out.clear();
+
+    lama = cout.rdbuf(out.rdbuf());
+
+    riwayatTransaksiRekursif(
+        t.data, t.n, "AG-002"
+    );
+
+    cout.rdbuf(lama);
+
+    hasil = out.str();
+
+    cek(hasil.find("Selesai") != string::npos &&
+        hasil.find("Dipinjam") != string::npos &&
+        hasil.find("Total transaksi: 2") != string::npos,
+        "F8 - Riwayat aktif dan selesai");
+
+    // Uji 12: Tampilan seluruh transaksi
+    out.str("");
+    out.clear();
+
+    lama = cout.rdbuf(out.rdbuf());
+
+    tampilTransaksi(t);
+
+    cout.rdbuf(lama);
+
+    hasil = out.str();
+
+    cek(hasil.find("Total transaksi : 4") != string::npos &&
+        hasil.find("Total denda     : Rp4000") != string::npos,
+        "F8 - Tampilan seluruh transaksi dan denda");
+
+    // Membebaskan memori
+    bebaskan(t);
+    bebaskan(a);
+    bebaskan(b);
+}
+
 int main() {
     ujiModulBuku();
     ujiModulAnggota();
     ujiPeminjaman();
     ujiPengembalian();
     ujiRekap();
+    ujiRekursifTransaksi();
 
     cout << "\n===== HASIL PENGUJIAN =====\n"
          << "Lulus : " << lulus << '\n'
