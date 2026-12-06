@@ -80,9 +80,40 @@ void ujiModulAnggota() {
     cek(!d.data && d.n == 0 && d.kapasitas == 0, "F2 - Bebaskan memori");
 }
 
+void ujiPeminjaman() {
+    cout << "\n===== F3 - Peminjaman =====\n";
+    DaftarBuku b; DaftarAnggota a; DaftarTransaksi t;
+    inisialisasi(b, 2); inisialisasi(a, 2); inisialisasi(t, 2);
+    bool siap = tambahBuku(b, {"BK-001", "Algoritma", "Budi", 0, 2024, 5, 0});
+    siap = tambahBuku(b, {"BK-002", "Basis Data", "Sari", 1, 2024, 0, 0}) && siap;
+    siap = tambahAnggota(a, {"AG-001", "Andi", "Informatika", 0}) && siap;
+    siap = tambahAnggota(a, {"AG-002", "Sari", "Informatika", 0}) && siap;
+    cek(siap && t.n == 0 && t.kapasitas == 2 && t.data, "F3 - Inisialisasi dan data awal");
+    if (!siap) { bebaskan(t); bebaskan(a); bebaskan(b); return; }
+    const Tanggal tanggal{3, 11, 2026};
+    cek(!pinjamBuku(t,b,a,"AG-999","BK-001",tanggal), "F3 - Anggota tidak ada");
+    cek(!pinjamBuku(t,b,a,"AG-001","BK-999",tanggal), "F3 - Buku tidak ada");
+    cek(!pinjamBuku(t,b,a,"AG-001","BK-002",tanggal), "F3 - Stok kosong");
+    cek(!pinjamBuku(t,b,a,"AG-001","BK-001",{31,2,2026}), "F3 - Tanggal tidak valid");
+    cek(tanggalValid({29,2,2024}) && !tanggalValid({29,2,2026}), "F3 - Tahun kabisat");
+    cek(t.n == 0 && b.data[0].stok == 5 && a.data[0].sedangPinjam == 0, "F3 - Penolakan tidak mengubah data");
+    bool pertama = pinjamBuku(t,b,a,"AG-001","BK-001",tanggal);
+    cek(pertama && t.n == 1 && t.data[0].nomor == 1 && !t.data[0].selesai && t.data[0].denda == 0 && t.data[0].tglKembali.hari == 0 && t.data[0].tglPinjam.hari == 3, "F3 - Transaksi baru");
+    cek(b.data[0].stok == 4 && b.data[0].totalDipinjam == 1 && a.data[0].sedangPinjam == 1, "F3 - Stok dan penghitung diperbarui");
+    bool kedua = pinjamBuku(t,b,a,"AG-001","BK-001",tanggal);
+    bool ketiga = pinjamBuku(t,b,a,"AG-001","BK-001",tanggal);
+    cek(kedua && ketiga && t.n == 3 && t.kapasitas == 4 && t.data[0].nomor == 1 && t.data[2].nomor == 3, "F3 - Array transaksi membesar");
+    cek(!pinjamBuku(t,b,a,"AG-001","BK-001",tanggal) && t.n == 3 && a.data[0].sedangPinjam == 3 && b.data[0].stok == 2, "F3 - Pinjaman keempat ditolak");
+    cek(pinjamBuku(t,b,a,"AG-002","BK-001",tanggal) && t.n == 4 && a.data[1].sedangPinjam == 1, "F3 - Anggota lain dapat meminjam");
+    cek(!hapusBuku(b,"BK-001",t), "F3 - Buku aktif tidak dapat dihapus");
+    bebaskan(t); bebaskan(a); bebaskan(b);
+    cek(!t.data && t.n == 0 && t.kapasitas == 0, "F3 - Bebaskan memori");
+}
+
 int main() {
     ujiModulBuku();
     ujiModulAnggota();
+    ujiPeminjaman();
     cout << "\n===== HASIL PENGUJIAN =====\n"
          << "Lulus : " << lulus << '\n'
          << "Gagal : " << gagal << '\n'
