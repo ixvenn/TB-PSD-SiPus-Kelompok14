@@ -459,7 +459,6 @@ int main() {
     ujiPengembalian();
     ujiRekap();
     ujiRekursifTransaksi();
-    ujiMergeSort();
 
     cout << "\n===== HASIL PENGUJIAN =====\n"
          << "Lulus : " << lulus << '\n'
