@@ -113,7 +113,7 @@ static void menuKembali(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t) {
         cout << ">> Tepat waktu. Tidak ada denda.\n";
 }
 
-// F7 dan F8 - Laporan
+// F7 dan F8 - Laporanq
 static void menuLaporan(const DaftarBuku& b, const DaftarTransaksi& t) {
     int p;
     do {
@@ -135,7 +135,6 @@ static void menuLaporan(const DaftarBuku& b, const DaftarTransaksi& t) {
             cout << "\n### F8 - Total Denda\n";
             cout << ">> Total denda: Rp" << totalDendaRekursif(t.data, t.n) << "\n";
         } else if (p == 3) {
-            cout << "\n### F8 - Riwayat Transaksi Anggota\n";
             string id = bacaTeks("ID anggota (AG-xxx): ");
             if (!id.empty()) riwayatTransaksiRekursif(t.data, t.n, id);
         } else if (p == 4) {

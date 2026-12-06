@@ -273,7 +273,7 @@ bool kembalikanBuku(DaftarTransaksi& t,
 }
 
 
-// ---- F7: Laporan Rekap Peminjaman Bulanan ----
+// F7 - Laporan Bulanan
 
 // Mengisi array rekap berdasarkan kategori dan bulan
 // Tahun 0 berarti menghitung seluruh tahun
@@ -489,7 +489,7 @@ void riwayatTransaksiRekursif(const Transaksi arr[],
                              int n,
                              const string& idAnggota) {
 
-    cout << "\n===== RIWAYAT TRANSAKSI =====\n"
+    cout << "\n### F8 - Riwayat Transaksi Anggota\n"
          << "ID anggota: " << idAnggota << '\n';
 
     int jumlah = cariRiwayatRekursif(
@@ -505,7 +505,7 @@ void riwayatTransaksiRekursif(const Transaksi arr[],
 
 // Menampilkan seluruh transaksi
 void tampilTransaksi(const DaftarTransaksi& t) {
-    cout << "\n===== DAFTAR TRANSAKSI =====\n";
+    cout << "\n### F8 - Daftar Transaksi\n";
 
     if (t.n == 0) {
         cout << "Belum ada transaksi.\n";

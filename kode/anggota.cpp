@@ -118,12 +118,12 @@ bool ubahAnggota(DaftarAnggota& d, const string& id,
 
 // Menampilkan seluruh data anggota
 void tampilAnggota(const DaftarAnggota& d) {
+    cout << "\n### F2 - Daftar Anggota\n";
     if (d.n == 0) {
-        cout << "\nBelum ada data anggota.\n";
+        cout << "Belum ada data anggota.\n";
         return;
     }
 
-    cout << "\n===== DAFTAR ANGGOTA =====\n";
     cout << string(80, '-') << '\n';
 
     cout << left
@@ -157,7 +157,7 @@ void menuAnggota(DaftarAnggota& d) {
     string pilihan;
 
     while (true) {
-        cout << "\n===== KELOLA ANGGOTA =====\n"
+        cout << "\n### F2 - Kelola Anggota\n"
              << "1. Tambah anggota\n"
              << "2. Ubah anggota\n"
              << "3. Tampilkan anggota\n"

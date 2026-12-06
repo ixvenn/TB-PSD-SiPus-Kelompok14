@@ -103,6 +103,7 @@ bool hapusBuku(DaftarBuku& d, const string& kode,
 
 // Tampilan
 void tampilBuku(const DaftarBuku& d) {
+    cout << "\n### F1 - Daftar Buku\n";
     cout << left << setw(8) << "Kode" << setw(26) << "Judul"
          << setw(16) << "Penulis" << setw(13) << "Kategori"
          << setw(6) << "Thn" << setw(6) << "Stok" << "Dipinjam\n";
@@ -171,7 +172,7 @@ static Buku bacaBukuBaru(const string& kode) {
 void menuBuku(DaftarBuku& d, const DaftarTransaksi& t) {
     int p;
     do {
-        cout << "\n--- Kelola Buku ---\n1. Tambah\n2. Ubah\n3. Hapus\n"
+        cout << "\n### F1 - Kelola Buku\n1. Tambah\n2. Ubah\n3. Hapus\n"
              << "4. Tampilkan\n0. Kembali\n";
         p = bacaInt("Pilihan: ", 0, 4);
         if (p == 1) {
@@ -316,7 +317,7 @@ void urutkanDipinjam(DaftarBuku& d) {
 void menuCari(DaftarBuku& d) {
     int p;
     do {
-        cout << "\n--- Cari Buku ---\n1. Berdasarkan potongan judul\n"
+        cout << "\n### F5 - Pencarian Buku\n1. Berdasarkan potongan judul\n"
              << "2. Berdasarkan kode\n0. Kembali\n";
         p = bacaInt("Pilihan: ", 0, 2);
         if (p == 1) {
@@ -335,7 +336,7 @@ void menuCari(DaftarBuku& d) {
 }
 
 void menuUrut(DaftarBuku& d) {
-    cout << "\n--- Urutkan Buku ---\n1. Kode\n2. Judul\n"
+    cout << "\n### F6 - Pengurutan Buku\n1. Kode\n2. Judul\n"
          << "3. Jumlah dipinjam (terbanyak)\n"
          << "4. Judul (bandingkan Merge Sort vs Selection Sort)\n0. Batal\n";
     int p = bacaInt("Pilihan: ", 0, 4);
