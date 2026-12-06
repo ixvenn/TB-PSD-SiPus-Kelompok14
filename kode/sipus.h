@@ -38,6 +38,7 @@ struct Transaksi {
     Tanggal tglKembali;   // Diisi saat buku kembali
     bool    selesai;
     int     denda;
+    int kategoriSaatPinjam = -1; // Riwayat kategori buku
 };
 
 // Pembungkus array dinamis: alamat, isi, kapasitas
@@ -110,6 +111,11 @@ void isiRekap(const DaftarTransaksi& t,
               const DaftarBuku& b,
               int rekap[][JML_BULAN]);
 
+void isiRekap(const DaftarTransaksi& t,
+              const DaftarBuku& b,
+              int rekap[][JML_BULAN], int tahun);
+
 void tampilRekap(const int rekap[][JML_BULAN],
                  const string namaKategori[]);
+
 #endif

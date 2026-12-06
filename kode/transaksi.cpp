@@ -1,7 +1,7 @@
-
-// transaksi.cpp - Modul Transaksi (Mahasiswa B)
 #include "sipus.h"
 #include <limits>
+#include <iostream>
+#include <iomanip>
 
 // Inisialisasi array dinamis transaksi
 void inisialisasi(DaftarTransaksi& d, int kapasitasAwal) {
@@ -119,7 +119,8 @@ bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b,
         tgl,
         {0, 0, 0},
         false,
-        0
+        0,
+        buku->kategori
     };
 
     // Memperbesar array apabila penuh
@@ -269,4 +270,139 @@ bool kembalikanBuku(DaftarTransaksi& t,
     anggota->sedangPinjam--;
 
     return true;
+}
+
+
+// ---- F7: Laporan Rekap Peminjaman Bulanan ----
+
+// Mengisi array rekap berdasarkan kategori dan bulan
+// Tahun 0 berarti menghitung seluruh tahun
+void isiRekap(const DaftarTransaksi& t,
+              const DaftarBuku& b,
+              int rekap[][JML_BULAN], int tahun) {
+
+    // Reset seluruh elemen array 2D
+    for (int i = 0; i < JML_KATEGORI; i++) {
+        for (int j = 0; j < JML_BULAN; j++) {
+            rekap[i][j] = 0;
+        }
+    }
+
+    // Membaca seluruh transaksi
+    for (int i = 0; i < t.n; i++) {
+        const Transaksi& tr = t.data[i];
+
+        // Melewati tanggal yang tidak valid
+        if (!tanggalValid(tr.tglPinjam)) {
+            continue;
+        }
+
+        // Filter berdasarkan tahun
+        if (tahun != 0 && tr.tglPinjam.tahun != tahun) {
+            continue;
+        }
+
+        int kategori = tr.kategoriSaatPinjam;
+
+        // Kompatibilitas dengan transaksi lama
+        // yang belum menyimpan kategori
+        if (kategori == -1) {
+            for (int j = 0; j < b.n; j++) {
+                if (b.data[j].kode == tr.kodeBuku) {
+                    kategori = b.data[j].kategori;
+                    break;
+                }
+            }
+        }
+
+        // Memasukkan transaksi ke array 2D
+        if (kategori >= 0 && kategori < JML_KATEGORI) {
+            rekap[kategori][tr.tglPinjam.bulan - 1]++;
+        }
+    }
+}
+
+// Mempertahankan prototipe wajib dari dosen
+void isiRekap(const DaftarTransaksi& t,
+              const DaftarBuku& b,
+              int rekap[][JML_BULAN]) {
+    isiRekap(t, b, rekap, 0);
+}
+
+// Menampilkan laporan rekap peminjaman
+void tampilRekap(const int rekap[][JML_BULAN],
+                 const string namaKategori[]) {
+
+    const string bulan[JML_BULAN] = {
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    };
+
+    long long totalKolom[JML_BULAN]{};
+    long long totalBaris[JML_KATEGORI]{};
+
+    long long total = 0;
+    long long terbesar = 0;
+
+    // Menampilkan header tabel
+    cout << left << setw(17) << "Kategori" << right;
+
+    for (int j = 0; j < JML_BULAN; j++) {
+        cout << setw(6) << bulan[j];
+    }
+
+    cout << setw(9) << "Total" << '\n';
+
+    // Menampilkan isi tabel
+    // sekaligus menghitung total baris dan kolom
+    for (int i = 0; i < JML_KATEGORI; i++) {
+        cout << left << setw(17)
+             << namaKategori[i] << right;
+
+        for (int j = 0; j < JML_BULAN; j++) {
+            cout << setw(6) << rekap[i][j];
+
+            totalBaris[i] += rekap[i][j];
+            totalKolom[j] += rekap[i][j];
+        }
+
+        cout << setw(9) << totalBaris[i] << '\n';
+
+        total += totalBaris[i];
+
+        if (totalBaris[i] > terbesar) {
+            terbesar = totalBaris[i];
+        }
+    }
+
+    // Menampilkan total seluruh kolom
+    cout << left << setw(17) << "Total" << right;
+
+    for (int j = 0; j < JML_BULAN; j++) {
+        cout << setw(6) << totalKolom[j];
+    }
+
+    cout << setw(9) << total << '\n';
+
+    // Menentukan kategori terpopuler
+    cout << "Kategori terpopuler: ";
+
+    if (terbesar == 0) {
+        cout << "Belum ada peminjaman";
+    } else {
+        bool pertama = true;
+
+        for (int i = 0; i < JML_KATEGORI; i++) {
+            if (totalBaris[i] == terbesar) {
+                if (!pertama) {
+                    cout << ", ";
+                }
+
+                cout << namaKategori[i];
+                pertama = false;
+            }
+        }
+    }
+
+    cout << '\n';
 }
