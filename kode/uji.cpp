@@ -1,6 +1,7 @@
 // uji.cpp - Pengujian awal SiPus (F1, F2, F5, F6)
 #include "sipus.h"
 #include <iostream>
+#include <sstream>
 
 int lulus = 0, gagal = 0;
 void cek(bool kondisi, const string& nama) {
@@ -138,14 +139,157 @@ void ujiPengembalian() {
     bebaskan(t); bebaskan(a); bebaskan(b);
 }
 
+// Pengujian F7: Laporan Rekap Bulanan 
+void ujiRekap() {
+    DaftarBuku b;
+    DaftarAnggota a;
+    DaftarTransaksi t;
+
+    inisialisasi(b, 2);
+    inisialisasi(a, 2);
+    inisialisasi(t, 2);
+
+    int r[JML_KATEGORI][JML_BULAN];
+
+    // Uji 1: Rekap kosong dan reset array
+    r[0][0] = 99;
+    isiRekap(t, b, r, 2026);
+
+    bool kosong = true;
+
+    for (int i = 0; i < JML_KATEGORI; i++) {
+        for (int j = 0; j < JML_BULAN; j++) {
+            kosong = kosong && r[i][j] == 0;
+        }
+    }
+
+    cek(kosong, "F7 - Rekap kosong dan reset");
+
+    // Uji 2: Persiapan transaksi lintas tahun
+    bool siap = tambahBuku(b, {
+        "BK-001", "Algoritma", "A", 0, 2024, 3, 0
+    });
+
+    siap = tambahBuku(b, {
+        "BK-002", "Basis Data", "B", 1, 2024, 3, 0
+    }) && siap;
+
+    siap = tambahAnggota(a, {
+        "AG-001", "Andi", "Informatika", 0
+    }) && siap;
+
+    siap = pinjamBuku(t, b, a,
+        "AG-001", "BK-001", {1, 1, 2026}) && siap;
+
+    siap = pinjamBuku(t, b, a,
+        "AG-001", "BK-001", {1, 12, 2026}) && siap;
+
+    siap = kembalikanBuku(t, b, a,
+        1, {2, 1, 2026}) && siap;
+
+    siap = pinjamBuku(t, b, a,
+        "AG-001", "BK-002", {1, 12, 2026}) && siap;
+
+    siap = kembalikanBuku(t, b, a,
+        2, {2, 12, 2026}) && siap;
+
+    siap = pinjamBuku(t, b, a,
+        "AG-001", "BK-002", {1, 1, 2027}) && siap;
+
+    cek(siap, "F7 - Persiapan transaksi lintas tahun");
+
+    // Uji 3: Indeks Januari dan Desember
+    isiRekap(t, b, r, 2026);
+
+    cek(r[0][0] == 1 && r[0][11] == 1,
+        "F7 - Indeks Januari dan Desember");
+
+    // Uji 4: Filter tahun dan kategori
+    cek(r[1][11] == 1 && r[1][0] == 0,
+        "F7 - Filter tahun dan kategori");
+
+    // Uji 5: Transaksi selesai tetap dihitung
+    cek(r[0][0] + r[0][11] == 2,
+        "F7 - Transaksi selesai tetap dihitung");
+
+    // Uji 6: Rekap seluruh tahun
+    isiRekap(t, b, r);
+
+    cek(r[1][0] == 1,
+        "F7 - Rekap seluruh tahun");
+
+    // Uji 7: Riwayat buku yang sudah dihapus
+    bool hapus = hapusBuku(b, "BK-001", t);
+
+    isiRekap(t, b, r, 2026);
+
+    cek(hapus && r[0][0] == 1 && r[0][11] == 1,
+        "F7 - Riwayat buku terhapus tetap dihitung");
+
+    // Uji 8: Kategori historis tidak berubah
+    b.data[0].kategori = 4;
+
+    isiRekap(t, b, r, 2026);
+
+    cek(r[1][11] == 1 && r[4][11] == 0,
+        "F7 - Riwayat kategori tidak berubah");
+
+    const string nama[] = {
+        "Pemrograman",
+        "Basis Data",
+        "Jaringan",
+        "Matematika",
+        "Umum"
+    };
+
+    // Uji 9: Penentuan kategori terpopuler
+    std::ostringstream out;
+
+    auto* lama = cout.rdbuf(out.rdbuf());
+
+    tampilRekap(r, nama);
+
+    cout.rdbuf(lama);
+
+    cek(out.str().find(
+        "Kategori terpopuler: Pemrograman"
+    ) != string::npos,
+        "F7 - Kategori terpopuler");
+
+    // Uji 10: Laporan tanpa transaksi
+    isiRekap(t, b, r, 2025);
+
+    out.str("");
+    out.clear();
+
+    lama = cout.rdbuf(out.rdbuf());
+
+    tampilRekap(r, nama);
+
+    cout.rdbuf(lama);
+
+    cek(out.str().find(
+        "Belum ada peminjaman"
+    ) != string::npos,
+        "F7 - Tidak ada kategori terpopuler saat kosong");
+
+    // Membebaskan seluruh memori
+    bebaskan(t);
+    bebaskan(a);
+    bebaskan(b);
+}
+
 int main() {
     ujiModulBuku();
     ujiModulAnggota();
     ujiPeminjaman();
     ujiPengembalian();
+    ujiRekap();
+
     cout << "\n===== HASIL PENGUJIAN =====\n"
          << "Lulus : " << lulus << '\n'
          << "Gagal : " << gagal << '\n'
          << "Total : " << lulus + gagal << '\n';
+
     return gagal == 0 ? 0 : 1;
 }
