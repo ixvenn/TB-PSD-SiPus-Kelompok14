@@ -7,7 +7,7 @@ using namespace std;
 static const string NAMA_KAT[JML_KATEGORI] =
     {"Pemrograman", "Basis Data", "Jaringan", "Matematika", "Umum"};
 
-// ---------- input aman (satu baris penuh per masukan) ----------
+// Input aman (satu baris penuh per masukan)
 static int bacaInt(const string& label, int mn, int mx) {
     string baris;
     while (true) {
@@ -56,9 +56,9 @@ static Tanggal tambahHari(Tanggal t, int hari) {
     return t;
 }
 
-// ---------- F3: menu peminjaman ----------
+// F3 - Peminjaman Buku
 static void menuPinjam(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t) {
-    cout << "\n--- Pinjam Buku ---\n";
+    cout << "\n### F3 - Peminjaman Buku\n";
     string idAg = bacaTeks("ID anggota : ");
     string kode = bacaTeks("Kode buku  : ");
     Tanggal tgl;
@@ -83,9 +83,9 @@ static void menuPinjam(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t) {
          << batas.tahun << " (7 hari)\n";
 }
 
-// ---------- F4: menu pengembalian ----------
+// F4 - Pengembalian Buku
 static void menuKembali(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t) {
-    cout << "\n--- Kembalikan Buku ---\n";
+    cout << "\n### F3 - Peminjaman Buku\n";
     int nomor = bacaInt("Nomor transaksi : ", 1, 2000000000);
     Tanggal tgl;
     if (!bacaTanggal(tgl)) return;
@@ -113,11 +113,11 @@ static void menuKembali(DaftarBuku& b, DaftarAnggota& a, DaftarTransaksi& t) {
         cout << ">> Tepat waktu. Tidak ada denda.\n";
 }
 
-// ---------- F7 dan F8: menu laporan ----------
+// F7 dan F8 - Laporan
 static void menuLaporan(const DaftarBuku& b, const DaftarTransaksi& t) {
     int p;
     do {
-        cout << "\n--- Laporan ---\n1. Rekap peminjaman kategori x bulan\n"
+        cout << "\n### F7 dan F8 - Laporan\n1. Rekap peminjaman kategori x bulan\n"
              << "2. Total denda seluruh transaksi\n"
              << "3. Riwayat transaksi seorang anggota\n"
              << "4. Daftar seluruh transaksi\n0. Kembali\n";
@@ -126,12 +126,16 @@ static void menuLaporan(const DaftarBuku& b, const DaftarTransaksi& t) {
             int tahun = bacaInt("Tahun (0 = semua tahun): ", 0, 9999);
             int rekap[JML_KATEGORI][JML_BULAN];
             isiRekap(t, b, rekap, tahun);
-            if (tahun == 0) cout << "\nREKAP PEMINJAMAN (SEMUA TAHUN)\n";
-            else cout << "\nREKAP PEMINJAMAN " << tahun << "\n";
+            if (tahun == 0)
+                cout << "\n### F7 - Rekap Peminjaman (Semua Tahun)\n";
+            else
+                cout << "\n### F7 - Rekap Peminjaman " << tahun << "\n";
             tampilRekap(rekap, NAMA_KAT);
         } else if (p == 2) {
+            cout << "\n### F8 - Total Denda\n";
             cout << ">> Total denda: Rp" << totalDendaRekursif(t.data, t.n) << "\n";
         } else if (p == 3) {
+            cout << "\n### F8 - Riwayat Transaksi Anggota\n";
             string id = bacaTeks("ID anggota (AG-xxx): ");
             if (!id.empty()) riwayatTransaksiRekursif(t.data, t.n, id);
         } else if (p == 4) {
@@ -150,7 +154,7 @@ int main() {
 
     int pilihan;
     do {
-        cout << "\n===== SiPus: Perpustakaan Mini =====\n"
+        cout << "\n## SiPus - Perpustakaan Mini\n"
              << "1. Kelola Buku      5. Kembalikan Buku\n"
              << "2. Kelola Anggota   6. Cari Buku\n"
              << "3. Daftar Buku      7. Laporan Bulanan\n"
