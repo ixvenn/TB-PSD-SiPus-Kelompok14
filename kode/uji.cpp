@@ -37,8 +37,26 @@ void ujiModulBuku() {
     DaftarTransaksi t{&aktif, 1, 1}; // fixture sementara, bukan array milik modul transaksi
     cek(!hapusBuku(d, b1.kode, t) && cariKode(d, b1.kode), "F1 - Buku masih dipinjam tidak boleh dihapus");
     cek(!hapusBuku(d, "BK-999", t), "F1 - Hapus kode tidak ada ditolak");
-    cek(cariJudul(d, "DATA") == 2, "F5 - Potongan judul tanpa peka kapital");
-    cek(cariJudul(d, "tidak ada") == 0, "F5 - Judul tidak ditemukan");
+    // Pengujian pencarian judul
+    ostringstream hasilCari;
+    streambuf* coutAsli = cout.rdbuf(hasilCari.rdbuf());
+    int ditemukan = cariJudul(d, "DATA");
+    cout.rdbuf(coutAsli);
+
+    cek(ditemukan == 2 &&
+        hasilCari.str().find("BK-001 | Struktur Data | Wati | stok 2") != string::npos &&
+        hasilCari.str().find("BK-003 | Basis Data | Andi | stok 3") != string::npos &&
+        hasilCari.str().find("BK-002") == string::npos,
+        "F5 - Potongan judul tanpa peka kapital");
+
+    hasilCari.str("");
+    hasilCari.clear();
+    cout.rdbuf(hasilCari.rdbuf());
+    ditemukan = cariJudul(d, "tidak ada");
+    cout.rdbuf(coutAsli);
+
+    cek(ditemukan == 0 && hasilCari.str().empty(),
+        "F5 - Judul tidak ditemukan");
     urutkanJudul(d);
     cek(d.n == 3 && d.data[0].kode == b2.kode && d.data[1].kode == b3.kode && d.data[2].kode == b1.kode, "F6 - Urut judul menaik");
     urutkanDipinjam(d);
